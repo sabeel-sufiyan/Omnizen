@@ -33,7 +33,7 @@ configuration, same inference behaviour.
 | | |
 |---|---|
 | Project | OmniZen |
-| Repository | [`sabeel-sufiyan/omnizen`](https://github.com/sabeel-sufiyan/omnizen) |
+| Repository | [`sabeel-sufiyan/Omnizen`](https://github.com/sabeel-sufiyan/Omnizen) |
 | Upstream | [`allenai/olmicro`](https://github.com/allenai/olmicro) |
 | Creator | Umaiz Sufiyan |
 | License | Apache-2.0 (code and weights) |
@@ -156,7 +156,7 @@ CUDA GPU.
 [uv](https://docs.astral.sh/uv/) sets up the whole training stack in `.venv`:
 
 ```bash
-git clone https://github.com/sabeel-sufiyan/omnizen && cd omnizen
+git clone https://github.com/sabeel-sufiyan/Omnizen && cd Omnizen
 uv sync
 ```
 
@@ -233,7 +233,7 @@ To register the architecture with the `Auto*` classes instead (so plain `AutoMod
 works without `trust_remote_code`), install the plugin:
 
 ```bash
-uv pip install "omnizen-transformers-plugin @ git+https://github.com/sabeel-sufiyan/omnizen.git@main#subdirectory=plugins/transformers_plugin"
+uv pip install "omnizen-transformers-plugin @ git+https://github.com/sabeel-sufiyan/Omnizen.git@main#subdirectory=plugins/transformers_plugin"
 ```
 
 ```python
@@ -276,8 +276,8 @@ The vLLM plugin is a standalone package (it is not part of `uv sync`, because it
 uv pip install --python .venv/bin/python ./plugins/vllm_plugin
 
 # or into another environment: install both plugins at the same ref
-pip install "omnizen-vllm-plugin @ git+https://github.com/sabeel-sufiyan/omnizen.git@main#subdirectory=plugins/vllm_plugin" \
-            "omnizen-transformers-plugin @ git+https://github.com/sabeel-sufiyan/omnizen.git@main#subdirectory=plugins/transformers_plugin"
+pip install "omnizen-vllm-plugin @ git+https://github.com/sabeel-sufiyan/Omnizen.git@main#subdirectory=plugins/vllm_plugin" \
+            "omnizen-transformers-plugin @ git+https://github.com/sabeel-sufiyan/Omnizen.git@main#subdirectory=plugins/transformers_plugin"
 ```
 
 ```python

@@ -16,7 +16,7 @@ contribution and they go to different places.
 These belong upstream. Send them to https://github.com/allenai/olmicro/issues so every downstream project gets
 the fix, and so this fork can merge it back.
 
-**This repository (`sabeel-sufiyan/omnizen`)** — anything about the packaging and developer experience:
+**This repository (`sabeel-sufiyan/Omnizen`)** — anything about the packaging and developer experience:
 
 - the `omnizen` package layout, scripts and CLI ergonomics
 - the project documentation (`README.md`, `docs/`)
@@ -43,7 +43,7 @@ the fix, and so this fork can merge it back.
 Requires Python 3.12 or 3.13, and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/sabeel-sufiyan/omnizen && cd omnizen
+git clone https://github.com/sabeel-sufiyan/Omnizen && cd Omnizen
 git remote add upstream https://github.com/allenai/olmicro   # if it is not already there
 uv sync
 ```

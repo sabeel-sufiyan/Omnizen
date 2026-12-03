@@ -23,7 +23,7 @@ The released model repos also ship this code, so `trust_remote_code=True` works 
 From this repository's subdirectory, into the active environment (add `--python <env>/bin/python` to target another):
 
 ```bash
-uv pip install "omnizen-transformers-plugin @ git+https://github.com/sabeel-sufiyan/omnizen.git@main#subdirectory=plugins/transformers_plugin"
+uv pip install "omnizen-transformers-plugin @ git+https://github.com/sabeel-sufiyan/Omnizen.git@main#subdirectory=plugins/transformers_plugin"
 ```
 
 For local work in this repo it's already wired as an editable workspace package

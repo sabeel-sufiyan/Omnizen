@@ -27,7 +27,7 @@ Only the latest release on `main` is supported. Fixes are not backported to olde
 
 Report privately through GitHub's private vulnerability reporting:
 
-1. Go to https://github.com/sabeel-sufiyan/omnizen/security/advisories/new
+1. Go to https://github.com/sabeel-sufiyan/Omnizen/security/advisories/new
 2. Describe the issue, the affected file or component, and the impact
 3. Include a minimal reproduction if you have one
 

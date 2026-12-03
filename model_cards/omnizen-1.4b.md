@@ -27,7 +27,7 @@ continues text, it does not follow instructions or hold a conversation.
 | Width / depth / heads | `d_model` 1280, 20 layers, 16 heads |
 | Context | 65,536 tokens at the final long-context checkpoint |
 | Creator / maintainer | Umaiz Sufiyan |
-| Project | [OmniZen](https://github.com/sabeel-sufiyan/omnizen) |
+| Project | [OmniZen](https://github.com/sabeel-sufiyan/Omnizen) |
 | Upstream | Allen Institute for AI (Ai2) |
 | License | Apache-2.0 |
 
@@ -52,7 +52,7 @@ print(tokenizer.decode(model.generate(**inputs, max_new_tokens=20)[0]))
 ```
 
 To use the OmniZen class names instead of the embedded remote code, install
-[`omnizen-transformers-plugin`](https://github.com/sabeel-sufiyan/omnizen#6-installation) and:
+[`omnizen-transformers-plugin`](https://github.com/sabeel-sufiyan/Omnizen#6-installation) and:
 
 ```python
 from transformers_plugin.compatibility import load_omnizen_model

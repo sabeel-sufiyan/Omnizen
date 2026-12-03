@@ -89,8 +89,8 @@ The plugin is a standalone package, not part of `uv sync`. It declares vLLM 0.25
 uv sync                                  # this repo's environment, with transformers_plugin
 uv pip install --python .venv/bin/python ./plugins/vllm_plugin  # + vLLM 0.25 and the vLLM plugin (a later plain `uv sync` removes them)
 # or, into another environment (install both plugins at the same ref; add --no-deps to keep a vLLM already installed):
-pip install "omnizen-vllm-plugin @ git+https://github.com/sabeel-sufiyan/omnizen.git@main#subdirectory=plugins/vllm_plugin" \
-            "omnizen-transformers-plugin @ git+https://github.com/sabeel-sufiyan/omnizen.git@main#subdirectory=plugins/transformers_plugin"
+pip install "omnizen-vllm-plugin @ git+https://github.com/sabeel-sufiyan/Omnizen.git@main#subdirectory=plugins/vllm_plugin" \
+            "omnizen-transformers-plugin @ git+https://github.com/sabeel-sufiyan/Omnizen.git@main#subdirectory=plugins/transformers_plugin"
 ```
 
 ```python

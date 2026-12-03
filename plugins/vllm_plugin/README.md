@@ -27,8 +27,8 @@ git ref** so they stay in lockstep (into the active environment; add `--python <
 ```bash
 REF=main
 uv pip install \
-  "omnizen-vllm-plugin @ git+https://github.com/sabeel-sufiyan/omnizen.git@${REF}#subdirectory=plugins/vllm_plugin" \
-  "omnizen-transformers-plugin @ git+https://github.com/sabeel-sufiyan/omnizen.git@${REF}#subdirectory=plugins/transformers_plugin"
+  "omnizen-vllm-plugin @ git+https://github.com/sabeel-sufiyan/Omnizen.git@${REF}#subdirectory=plugins/vllm_plugin" \
+  "omnizen-transformers-plugin @ git+https://github.com/sabeel-sufiyan/Omnizen.git@${REF}#subdirectory=plugins/transformers_plugin"
 ```
 
 To reproduce the released evals, use this repository's `scripts/eval/olmo_eval/run.py`: it installs both plugins into
@@ -41,8 +41,8 @@ provider:
   kind: vllm
   model: <checkpoint>
   dependencies:
-    - "omnizen-vllm-plugin @ git+https://github.com/sabeel-sufiyan/omnizen.git@main#subdirectory=plugins/vllm_plugin"
-    - "omnizen-transformers-plugin @ git+https://github.com/sabeel-sufiyan/omnizen.git@main#subdirectory=plugins/transformers_plugin"
+    - "omnizen-vllm-plugin @ git+https://github.com/sabeel-sufiyan/Omnizen.git@main#subdirectory=plugins/vllm_plugin"
+    - "omnizen-transformers-plugin @ git+https://github.com/sabeel-sufiyan/Omnizen.git@main#subdirectory=plugins/transformers_plugin"
 ```
 
 ## Usage

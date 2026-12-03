@@ -16,8 +16,8 @@ authors:
 license: Apache-2.0
 version: 0.1.0
 date-released: "2026-12-01"
-repository-code: "https://github.com/sabeel-sufiyan/omnizen"
-url: "https://github.com/sabeel-sufiyan/omnizen"
+repository-code: "https://github.com/sabeel-sufiyan/Omnizen"
+url: "https://github.com/sabeel-sufiyan/Omnizen"
 keywords:
   - language-models
   - llm
