@@ -1,6 +1,6 @@
 # Evaluation
 
-The released Olmicro evaluations were run with [olmo-eval](https://github.com/allenai/olmo-eval) on vLLM.
+The released OmniZen evaluations were run with [olmo-eval](https://github.com/allenai/olmo-eval) on vLLM.
 [`scripts/eval/olmo_eval/`](../scripts/eval/olmo_eval) reproduces that setup: the same olmo-eval commits, task
 bundles and vLLM settings, as the released runs launched them. It evaluates any branch of a model repo (`main` or `stage<k>-step<7 digits>`) or a local directory converted with
 [`convert_olmo_core_to_hf.py`](inference.md#converting-olmo-core-checkpoints).
@@ -41,7 +41,7 @@ ran ([`suite.yaml`](../scripts/eval/olmo_eval/suite.yaml): the bundle's `commit`
 
 All four lock the same stack (vLLM 0.19.1, torch 2.10, transformers 5.12.1). On first use of a commit `run.py`:
 
-1. clones olmo-eval at that commit into `~/.cache/olmicro/olmo-eval/<commit[:12]>` (`--olmo-eval-dir` sets the
+1. clones olmo-eval at that commit into `~/.cache/omnizen/olmo-eval/<commit[:12]>` (`--olmo-eval-dir` sets the
    parent directory);
 2. creates its environment with `uv sync --frozen --python 3.12` (uv may otherwise pick Python 3.14, on which
    numba, a vLLM 0.19.1 dependency, does not install);
@@ -53,7 +53,7 @@ The plugins are reinstalled from this checkout on every run. olmo-eval's own `pr
 installs packages only for its cluster launcher, not for local `olmo-eval run`.
 
 **Bundles** (`suite.yaml`; the task lists of each suite: `uv run --no-sync --project
-~/.cache/olmicro/olmo-eval/<commit[:12]> olmo-eval suite inspect <suite>`):
+~/.cache/omnizen/olmo-eval/<commit[:12]> olmo-eval suite inspect <suite>`):
 
 | Bundle | olmo-eval tasks / suites | Notes |
 |---|---|---|

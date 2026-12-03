@@ -1,5 +1,5 @@
 """
-Training recipes of the released Olmicro models: one row per model size and training stage.
+Training recipes of the released OmniZen models: one row per model size and training stage.
 
 Every value below is the one the original run used, taken from the ``config.json`` saved in its first
 released checkpoint.
@@ -74,13 +74,13 @@ from olmo_core.train.train_module import (
 )
 from olmo_core.utils import seed_all
 
-from olmicro.data import (
+from omnizen.data import (
     DEFAULT_DATA_ROOT,
     long_context_dataset,
     midtrain_dataset,
     pretrain_dataset,
 )
-from olmicro.model import ATTN_BACKEND_CHOICES, SIZES, build_model_config, resolve_attn_backend
+from omnizen.model import ATTN_BACKEND_CHOICES, SIZES, build_model_config, resolve_attn_backend
 
 
 class Stage(StrEnum):
@@ -125,7 +125,7 @@ RECIPES: dict[tuple[str, Stage], Recipe] = {
     ("2.7b", P): Recipe(1e-3,  8_388_608,  32_768, 16),
     ("275m", M): Recipe(1.6e-3, 2_621_440, 40_960,  1),
     ("450m", M): Recipe(1.6e-3, 2_621_440, 32_768,  2),
-    # The 810m and 1.4b runs built their mixture from 12,197 of the 12,252 source files (see olmicro.data).
+    # The 810m and 1.4b runs built their mixture from 12,197 of the 12,252 source files (see omnizen.data).
     ("810m", M): Recipe(4e-4,  4_194_304,  65_536,  1),
     # Moved to 4 nodes with a 16,384-token microbatch partway through (numerics only).
     ("1.4b", M): Recipe(4e-4,  8_388_608,  32_768,  1),
@@ -213,7 +213,7 @@ def build_config(
         that is local, otherwise ``/tmp/olmo-core/dataset-cache``.
     """
     recipe, spec = RECIPES[size, stage], STAGES[stage]
-    run_name = run_name or f"olmicro-{size}-{stage}"
+    run_name = run_name or f"omnizen-{size}-{stage}"
     if work_dir is None:
         work_dir = "/tmp/olmo-core/dataset-cache" if is_url(save_folder) else save_folder
     tokenizer = TokenizerConfig.dolma2()
@@ -374,18 +374,18 @@ def build_config(
 
 
 def check_optional_packages(config: ExperimentConfig) -> None:
-    """Fail early, with the install command, if the config needs a package that is not a dependency of olmicro."""
+    """Fail early, with the install command, if the config needs a package that is not a dependency of omnizen."""
     callbacks = config.trainer.callbacks
     if "downstream_evaluator" in callbacks and importlib.util.find_spec("olmo_eval") is None:
         raise SystemExit(
-            "--downstream-evals needs the ai2-olmo-eval package, which olmicro does not install: "
+            "--downstream-evals needs the ai2-olmo-eval package, which omnizen does not install: "
             f"`uv pip install --python .venv/bin/python {OLMO_EVAL_REQUIREMENT}` (the version olmo-core 2.6.0's eval extra pins), "
             "or drop --downstream-evals."
         )
     wandb = callbacks.get("wandb")
     if wandb is not None and getattr(wandb, "enabled", False) and importlib.util.find_spec("wandb") is None:
         raise SystemExit(
-            "--wandb-project needs the wandb package, which olmicro does not install: "
+            "--wandb-project needs the wandb package, which omnizen does not install: "
             '`uv pip install --python .venv/bin/python "wandb<0.29"` (0.29+ breaks olmo-core 2.6.0 at shutdown), '
             "or drop --wandb-project."
         )
@@ -426,7 +426,7 @@ def cli_parser(stage: Stage, description: str | None = None) -> argparse.Argumen
         "--data-root",
         default=DEFAULT_DATA_ROOT,
         help="Root of the training token files: the public mirror (default: %(default)s) or a copy of it "
-        "with the same layout. See olmicro.data for what each stage reads.",
+        "with the same layout. See omnizen.data for what each stage reads.",
     )
     parser.add_argument(
         "--work-dir",
@@ -453,7 +453,7 @@ def cli_parser(stage: Stage, description: str | None = None) -> argparse.Argumen
         help="Attention kernel. 'auto' picks FlashAttention 2/3/4 for sm80/sm90/sm100 GPUs if "
         "installed, else torch (SDPA). Changes numerics only.",
     )
-    parser.add_argument("--name", help=f"Run name (default: olmicro-SIZE-{stage}).")
+    parser.add_argument("--name", help=f"Run name (default: omnizen-SIZE-{stage}).")
     parser.add_argument("--wandb-project", help="Log to this W&B project (off by default).")
     parser.add_argument("--wandb-entity", help="W&B entity (team or user) for --wandb-project.")
     evals = parser.add_mutually_exclusive_group()

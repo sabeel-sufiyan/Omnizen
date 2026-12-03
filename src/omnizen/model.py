@@ -1,4 +1,4 @@
-"""The Olmicro architecture.
+"""The OmniZen model architecture (Olmicro's design, unchanged).
 
 A hybrid of Gated DeltaNet (GDN) and softmax attention: every 5th layer (layers 4, 9, 14, ...) is
 gated attention without positional encoding (NoPE); the others are GDN. All blocks are peri-norm

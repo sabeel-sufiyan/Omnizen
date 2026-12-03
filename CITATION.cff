@@ -1,0 +1,59 @@
+cff-version: 1.2.0
+message: >-
+  OmniZen is a rebranded distribution of Ai2's Olmicro models and code. If you use these models or this code in
+  research, please cite the original Olmicro tech report listed under references.
+title: OmniZen
+abstract: >-
+  OmniZen is an open-source platform for exploring, training, resuming, evaluating and running compact hybrid
+  language models (Gated DeltaNet plus gated softmax attention) from 275M to 2.7B parameters. It is built on the
+  Olmicro model family from the Allen Institute for AI; the model architecture, pretrained weights, tokenizer and
+  training recipes are Ai2's and are used unmodified.
+type: software
+authors:
+  - family-names: Sufiyan
+    given-names: Umaiz
+    website: "https://github.com/sabeel-sufiyan"
+license: Apache-2.0
+version: 0.1.0
+date-released: "2026-12-01"
+repository-code: "https://github.com/sabeel-sufiyan/omnizen"
+url: "https://github.com/sabeel-sufiyan/omnizen"
+keywords:
+  - language-models
+  - llm
+  - hybrid-attention
+  - gated-deltanet
+  - pytorch
+  - transformers
+  - inference
+  - research
+references:
+  - type: report
+    title: "Olmicro: Scaling Down to Accelerate the Science of Language Models"
+    authors:
+      - family-names: Samaga
+        given-names: Yashas
+      - family-names: Malik
+        given-names: Saumya
+      - family-names: Morgan
+        given-names: Malia
+      - family-names: Morrison
+        given-names: Jacob
+      - family-names: Murray
+        given-names: Tyler
+      - family-names: Noukhovitch
+        given-names: Michael
+      - family-names: Petty
+        given-names: Jackson
+      - family-names: Smith
+        given-names: Noah A.
+      - family-names: Merrill
+        given-names: William
+    institution:
+      name: Allen Institute for AI
+    year: 2026
+    month: 11
+    url: "https://allenai.org/papers/olmicro"
+    notes: >-
+      The original models and code this project is built on. The code is licensed Apache-2.0, Copyright 2026
+      The Allen Institute for Artificial Intelligence.

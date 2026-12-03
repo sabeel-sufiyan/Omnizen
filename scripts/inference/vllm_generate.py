@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Generate text with an Olmicro model in vLLM.
+"""Generate text with an OmniZen model in vLLM.
 
     python scripts/inference/vllm_generate.py allenai/olmicro-275m-base "The capital of France is"
     python scripts/inference/vllm_generate.py allenai/olmicro-2.7b-base "def fib(n):" --revision stage2-step0010000
@@ -9,7 +9,7 @@ needs transformers_plugin installed too: `uv sync` installs that, `uv pip instal
 the vLLM plugin). `--revision` takes any branch:
 `main` is the final model, `stage<k>-step<7 digits>` an intermediate checkpoint.
 
-The engine settings are the ones the Olmicro evals used. `mamba_ssm_cache_dtype="float32"` matters: it keeps the
+The engine settings are the ones the OmniZen evals used. `mamba_ssm_cache_dtype="float32"` matters: it keeps the
 Gated DeltaNet recurrent state in fp32, as in training and in transformers; vLLM's default (the model dtype, bf16)
 changes the outputs without any error.
 """

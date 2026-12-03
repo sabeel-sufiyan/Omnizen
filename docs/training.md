@@ -1,4 +1,4 @@
-# Training Olmicro
+# Training OmniZen
 
 `scripts/train/` has one script per stage. With their default flags they rebuild the configuration each
 released run was launched with: same architecture, seeds and hyperparameters, and for pretraining the same data
@@ -10,9 +10,9 @@ in the same order (midtraining and long-context extension: see [Data](#setup)).
 | 2 midtrain | `midtrain.py` | stage 1 final, weights only | 61-source mixture | 100B tokens |
 | 3 long-context extension | `long_context.py` | stage 2 final, weights only | 1,000 long-document files, 65,536-token sequences | 100B tokens |
 
-The hyperparameters are one table, `RECIPES` in [`src/olmicro/recipes.py`](../src/olmicro/recipes.py); the
-model is in [`src/olmicro/model.py`](../src/olmicro/model.py) and the data in
-[`src/olmicro/data.py`](../src/olmicro/data.py).
+The hyperparameters are one table, `RECIPES` in [`src/omnizen/recipes.py`](../src/omnizen/recipes.py); the
+model is in [`src/omnizen/model.py`](../src/omnizen/model.py) and the data in
+[`src/omnizen/data.py`](../src/omnizen/data.py).
 
 ## Setup
 
@@ -37,8 +37,8 @@ model is in [`src/olmicro/model.py`](../src/olmicro/model.py) and the data in
 
   | Stage | Public data | Same as the released runs? |
   |---|---|---|
-  | 1 pretraining | OLMo-mix-0925-official, 950 files, 24 TB ([`pretrain.txt`](../src/olmicro/data_lists/pretrain.txt)) | **Yes**, every size: the same files in the same order, so the same data order (checked by fingerprint and by reproducing the loss step by step) |
-  | 2 midtraining | OLMo-midtraining-mix-0925-ingredient2-100B, Olmo Hybrid's midtraining data: 12,252 files, 100B tokens ([`midtrain.yaml`](../src/olmicro/data_lists/midtrain.yaml)) | **Yes** for 275m, 450m and 2.7b (fingerprints match). **No** for 810m and 1.4b: 0.18% of the tokens differ |
+  | 1 pretraining | OLMo-mix-0925-official, 950 files, 24 TB ([`pretrain.txt`](../src/omnizen/data_lists/pretrain.txt)) | **Yes**, every size: the same files in the same order, so the same data order (checked by fingerprint and by reproducing the loss step by step) |
+  | 2 midtraining | OLMo-midtraining-mix-0925-ingredient2-100B, Olmo Hybrid's midtraining data: 12,252 files, 100B tokens ([`midtrain.yaml`](../src/omnizen/data_lists/midtrain.yaml)) | **Yes** for 275m, 450m and 2.7b (fingerprints match). **No** for 810m and 1.4b: 0.18% of the tokens differ |
   | 3 long-context extension | OLMo-longmino-mix-0925, Olmo Hybrid's long-context mix: 1,000 files, 100B tokens | **No**: a different sample from our runs, whose exact data is not public |
 
   - **Pretraining is reproducible from public data:** the same data in the same order, and the same
@@ -128,7 +128,7 @@ context parallelism), so it needs a multiple of 4 GPUs.
 
 ## Seeds
 
-The same for every size, and set in `src/olmicro/recipes.py` and `src/olmicro/data.py`:
+The same for every size, and set in `src/omnizen/recipes.py` and `src/omnizen/data.py`:
 
 | Seed | Value | Used for |
 |---|---|---|

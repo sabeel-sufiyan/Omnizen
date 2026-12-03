@@ -1,8 +1,8 @@
 # Checkpoints
 
-Every checkpoint of the five Olmicro base models is released in two formats: as a branch of the model repo
+Every checkpoint of the five OmniZen base models is released in two formats: as a branch of the model repo
 (transformers) and as a folder of the bucket (Olmo-core, with optimizer state); the repos and buckets are listed in
-the [README](../README.md#models). For the models themselves (architecture, data, hyperparameters, evaluations), see the
+the [README](../README.md#4-the-five-model-sizes). For the models themselves (architecture, data, hyperparameters, evaluations), see the
 [tech report](https://allenai.org/papers/olmicro).
 
 ## Finding a checkpoint

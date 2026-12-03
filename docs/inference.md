@@ -1,6 +1,6 @@
 # Inference
 
-The Olmicro models are base models: they continue text, they do not follow chat instructions, and they ship no
+The OmniZen models are base models: they continue text, they do not follow chat instructions, and they ship no
 chat template. Every branch of every model repo is a complete transformers checkpoint (bf16 weights, config,
 tokenizer and modeling code), so the same code runs the final model (`main`) and any intermediate checkpoint
 (`stage<k>-step<7 digits>`, listed in the model repo's branches).
@@ -62,8 +62,8 @@ The plugin is a standalone package, not part of `uv sync`. It declares vLLM 0.25
 uv sync                                  # this repo's environment, with transformers_plugin
 uv pip install --python .venv/bin/python ./plugins/vllm_plugin  # + vLLM 0.25 and the vLLM plugin (a later plain `uv sync` removes them)
 # or, into another environment (install both plugins at the same ref; add --no-deps to keep a vLLM already installed):
-pip install "olmicro-vllm-plugin @ git+https://github.com/allenai/olmicro.git@main#subdirectory=plugins/vllm_plugin" \
-            "olmicro-transformers-plugin @ git+https://github.com/allenai/olmicro.git@main#subdirectory=plugins/transformers_plugin"
+pip install "omnizen-vllm-plugin @ git+https://github.com/sabeel-sufiyan/omnizen.git@main#subdirectory=plugins/vllm_plugin" \
+            "omnizen-transformers-plugin @ git+https://github.com/sabeel-sufiyan/omnizen.git@main#subdirectory=plugins/transformers_plugin"
 ```
 
 ```python

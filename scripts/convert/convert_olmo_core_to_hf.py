@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Convert an Olmicro olmo-core checkpoint to a Hugging Face model directory, the way the release did.
+"""Convert an OmniZen olmo-core checkpoint to a Hugging Face model directory, the way the release did.
 
     # a released checkpoint: the weights are in model_and_optim/ (train/ holds data-loader state, not needed here)
     hf buckets sync hf://buckets/allenai/olmicro-275m-base/stage3/checkpoints/step0047684 ckpt --exclude "train/*"

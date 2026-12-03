@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Download a released Olmicro checkpoint.
+"""Download a released OmniZen checkpoint.
 
     # olmo-core format (with optimizer + data-loader state; use it to resume or to start the next stage)
     python scripts/download_checkpoint.py --size 275m --stage 1 --step final --out ckpts/275m-stage1-final
@@ -15,7 +15,7 @@ The same downloads with the `hf` CLI:
 
 import argparse
 
-from olmicro.checkpoints import SIZES, STAGES, checkpoint, download
+from omnizen.checkpoints import SIZES, STAGES, checkpoint, download
 
 
 def main() -> None:

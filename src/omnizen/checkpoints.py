@@ -1,4 +1,4 @@
-"""Find and download released Olmicro checkpoints.
+"""Find and download released OmniZen checkpoints.
 
 Every checkpoint is published twice under the same name, `allenai/olmicro-<size>-base`:
 

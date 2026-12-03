@@ -1,4 +1,4 @@
-"""HuggingFace transformers implementation of Olmicro.
+"""HuggingFace transformers implementation of the Olmicro architecture (the architecture OmniZen runs).
 
 Two registration entry points, with different weights of import:
 

@@ -16,7 +16,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 """
-Convert Olmicro model checkpoints (peri-norm, NoPE, GDN + gated attention) from Olmo-core to Hugging Face format.
+Convert OmniZen model checkpoints (peri-norm, NoPE, GDN + gated attention) from Olmo-core to Hugging Face format.
 
 This script handles the Olmicro architecture:
 - Peri-norm (pre + post norm on both attention and FFN sub-blocks)
@@ -80,7 +80,7 @@ from torch.futures import Future
 from transformers import AutoTokenizer
 
 # This converter relies on the plugin package rather than a transformers fork.
-# register() wires Olmicro into the transformers Auto* classes.
+# register() wires the Olmicro classes into the transformers Auto* classes.
 from transformers_plugin import register, OlmicroConfig
 
 
@@ -497,7 +497,7 @@ def write_model(
     dtype: torch.dtype = torch.bfloat16,
 ):
     """
-    Convert an Olmicro Olmo-core checkpoint to Hugging Face format.
+    Convert an OmniZen Olmo-core checkpoint to Hugging Face format.
 
     Args:
         model_path: Output directory for the HuggingFace model.
@@ -521,7 +521,7 @@ def write_model(
     n_layers = model_config["n_layers"]
     dim = model_config["d_model"]
 
-    # Olmicro uses a unified attention config for both GDN and full attention blocks.
+    # The model uses a unified attention config for both GDN and full attention blocks.
     # The block_overrides determine which layers are full attention.
     block_overrides = model_config.get("block_overrides", {})
 
@@ -725,7 +725,7 @@ def _write_tokenizer(
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Convert Olmicro weights from Olmo-core to Hugging Face format."
+        description="Convert OmniZen weights from Olmo-core to Hugging Face format."
     )
     parser.add_argument(
         "--input_dir",

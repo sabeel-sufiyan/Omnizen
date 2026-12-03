@@ -84,7 +84,7 @@ logger.warning(
 
 class OlmicroAttention(nn.Module):
     """
-    Full attention for Olmicro with:
+    Full attention for the OmniZen models with:
     - Per-head QK normalization (RMSNorm of size head_dim applied per head)
     - Elementwise sigmoid gate before o_proj
     - Always NoPE (no rotary embeddings)

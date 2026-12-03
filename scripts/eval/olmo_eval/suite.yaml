@@ -1,4 +1,4 @@
-# The olmo-eval task bundles of the released Olmicro evals and the provider settings their numbers depend on, as
+# The olmo-eval task bundles of the released OmniZen evals and the provider settings their numbers depend on, as
 # the released runs launched them. run.py turns each bundle into one `olmo-eval run` command; olmo-eval runs from
 # its own environment, at the bundle's `commit` (default: olmo_eval.commit). Every commit below locks the same
 # stack: vLLM 0.19.1, torch 2.10, transformers 5.12.1.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Evaluate an Olmicro model with olmo-eval, the harness behind the released evals.
+"""Evaluate an OmniZen model with olmo-eval, the harness behind the released evals.
 
     python scripts/eval/olmo_eval/run.py allenai/olmicro-275m-base                     # default bundles
     python scripts/eval/olmo_eval/run.py allenai/olmicro-1.4b-base --revision stage3-step0023842 --bundles ruler
@@ -51,10 +51,10 @@ def setup_olmo_eval(repo: str, commit: str, path: Path) -> None:
     # Reinstalled on every run, so olmo-eval always uses the plugins of this checkout.
     python = str(path / ".venv/bin/python")
     sh(["uv", "pip", "install", "--python", python, TRANSFORMERS,
-        str(REPO / "plugins/transformers_plugin"), "--reinstall-package", "olmicro-transformers-plugin"])
+        str(REPO / "plugins/transformers_plugin"), "--reinstall-package", "omnizen-transformers-plugin"])
     # --no-deps: the plugin declares the vLLM of this repo's environment (0.25); keep olmo-eval's (0.19.1).
     sh(["uv", "pip", "install", "--python", python, "--no-deps",
-        str(REPO / "plugins/vllm_plugin"), "--reinstall-package", "olmicro-vllm-plugin"])
+        str(REPO / "plugins/vllm_plugin"), "--reinstall-package", "omnizen-vllm-plugin"])
 
 
 def visible_gpus() -> int:
@@ -104,7 +104,7 @@ def main() -> None:
     ap.add_argument("--output-dir", type=Path, default=Path("results/olmo-eval"))
     ap.add_argument("--suite", type=Path, default=Path(__file__).with_name("suite.yaml"))
     ap.add_argument("--olmo-eval-dir", type=Path,
-                    default=Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "olmicro/olmo-eval")
+                    default=Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "omnizen/olmo-eval")
     ap.add_argument("--skip-setup", action="store_true", help="olmo-eval is already set up in --olmo-eval-dir")
     ap.add_argument("--dry-run", action="store_true", help="print the commands without running anything")
     args = ap.parse_args()

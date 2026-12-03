@@ -1,17 +1,17 @@
-# olmicro-vllm-plugin
+# omnizen-vllm-plugin
 
 A [vLLM general plugin](https://docs.vllm.ai/en/latest/design/plugin_system.html)
-that registers the Olmicro architecture (`olmicro`, **Olmicro**) on top of
+that registers the Olmicro architecture (`olmicro`, **Olmicro**) that the OmniZen models use, on top of
 **stock vLLM**, until vLLM supports it natively. The Hugging Face config/modeling code lives in the separate
-[`olmicro-transformers-plugin`](../transformers_plugin) package; this plugin does not vendor it.
+[`omnizen-transformers-plugin`](../transformers_plugin) package; this plugin does not vendor it.
 
-## Install alongside Olmicro
+## Install alongside OmniZen
 
 The plugin is a standalone package, not part of this repository's `uv sync`. From the root of a checkout of this
 repository:
 
 ```bash
-uv sync                                  # this repository's environment, including olmicro-transformers-plugin
+uv sync                                  # this repository's environment, including omnizen-transformers-plugin
 uv pip install --python .venv/bin/python ./plugins/vllm_plugin  # adds vLLM 0.25 (built on torch 2.11, like this environment) and this plugin
 ```
 
@@ -21,14 +21,14 @@ the plugin and vLLM from this repository's environment again (`uv sync --inexact
 
 ## Install as a dependency
 
-This plugin declares **no dependency** on `olmicro-transformers-plugin`. Install **both at the same
+This plugin declares **no dependency** on `omnizen-transformers-plugin`. Install **both at the same
 git ref** so they stay in lockstep (into the active environment; add `--python <env>/bin/python` to target another):
 
 ```bash
 REF=main
 uv pip install \
-  "olmicro-vllm-plugin @ git+https://github.com/allenai/olmicro.git@${REF}#subdirectory=plugins/vllm_plugin" \
-  "olmicro-transformers-plugin @ git+https://github.com/allenai/olmicro.git@${REF}#subdirectory=plugins/transformers_plugin"
+  "omnizen-vllm-plugin @ git+https://github.com/sabeel-sufiyan/omnizen.git@${REF}#subdirectory=plugins/vllm_plugin" \
+  "omnizen-transformers-plugin @ git+https://github.com/sabeel-sufiyan/omnizen.git@${REF}#subdirectory=plugins/transformers_plugin"
 ```
 
 To reproduce the released evals, use this repository's `scripts/eval/olmo_eval/run.py`: it installs both plugins into
@@ -41,8 +41,8 @@ provider:
   kind: vllm
   model: <checkpoint>
   dependencies:
-    - "olmicro-vllm-plugin @ git+https://github.com/allenai/olmicro.git@main#subdirectory=plugins/vllm_plugin"
-    - "olmicro-transformers-plugin @ git+https://github.com/allenai/olmicro.git@main#subdirectory=plugins/transformers_plugin"
+    - "omnizen-vllm-plugin @ git+https://github.com/sabeel-sufiyan/omnizen.git@main#subdirectory=plugins/vllm_plugin"
+    - "omnizen-transformers-plugin @ git+https://github.com/sabeel-sufiyan/omnizen.git@main#subdirectory=plugins/transformers_plugin"
 ```
 
 ## Usage
@@ -56,7 +56,7 @@ Nothing to call manually. vLLM discovers the plugin at engine startup via the
 2. maps the `OlmicroForCausalLM` architecture to this package's vLLM model
    executor.
 
-Just point vLLM at an Olmicro checkpoint and serve as usual:
+Just point vLLM at an OmniZen checkpoint and serve as usual:
 
 ```bash
 vllm serve <checkpoint>

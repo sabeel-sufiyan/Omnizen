@@ -1,11 +1,11 @@
 """
-Stage 2 of Olmicro: midtraining on 100B tokens of a 61-source mixture.
+Stage 2 of OmniZen: midtraining on 100B tokens of a 61-source mixture.
 
 This recipe reads Olmo Hybrid's public midtraining data, which is exactly the released
 runs' data for 275m, 450m and 2.7b; for 810m and 1.4b, 0.18% of the tokens differ. See README.md.
 
 Starts from the final pretrain checkpoint with a fresh optimizer and step counter, as the released
-runs did (see src/olmicro/recipes.py and docs/training.md):
+runs did (see src/omnizen/recipes.py and docs/training.md):
 
     python scripts/download_checkpoint.py --size 275m --stage 1 --step final --out ckpts/275m-s1-final
 
@@ -28,9 +28,9 @@ can be overridden with a dotted flag, e.g. --train_module.rank_microbatch_size=8
 import os
 import sys
 
-from olmicro.recipes import Stage, main
+from omnizen.recipes import Stage, main
 
-DATA_NOTE = ("Olmicro midtraining reads Olmo Hybrid's public midtraining data, which matches the released runs for 275m, 450m and 2.7b; for 810m and 1.4b, 0.18% of the tokens differ. See README.md.")
+DATA_NOTE = ("OmniZen midtraining reads Olmo Hybrid's public midtraining data, which matches the released runs for 275m, 450m and 2.7b; for 810m and 1.4b, 0.18% of the tokens differ. See README.md.")
 
 if __name__ == "__main__":
     if os.environ.get("RANK", "0") == "0":

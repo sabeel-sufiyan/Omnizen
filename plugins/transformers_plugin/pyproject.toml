@@ -1,7 +1,7 @@
 [project]
-name = "olmicro-transformers-plugin"
+name = "omnizen-transformers-plugin"
 version = "0.0.0"
-description = "HuggingFace transformers plugin (config + modeling + weight converter) for the Olmicro architecture (`olmicro`)"
+description = "HuggingFace transformers plugin (config + modeling + weight converter) for the Olmicro architecture (`olmicro`) used by OmniZen"
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
 dependencies = [

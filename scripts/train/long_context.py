@@ -1,11 +1,11 @@
 """
-Stage 3 of Olmicro: long-context extension to 65,536-token sequences on 100B tokens.
+Stage 3 of OmniZen: long-context extension to 65,536-token sequences on 100B tokens.
 
 This recipe reads Olmo Hybrid's public long-context mix, a different sample from the released
 runs' data (which is not public), so it does not reproduce them exactly. See README.md.
 
 Starts from the final midtrain checkpoint with a fresh optimizer and step counter, as the released
-runs did (see src/olmicro/recipes.py and docs/training.md):
+runs did (see src/omnizen/recipes.py and docs/training.md):
 
     python scripts/download_checkpoint.py --size 275m --stage 2 --step final --out ckpts/275m-s2-final
 
@@ -25,9 +25,9 @@ size divisible by 4. Re-running the same command continues from the latest check
 import os
 import sys
 
-from olmicro.recipes import Stage, main
+from omnizen.recipes import Stage, main
 
-DATA_NOTE = ("Olmicro long-context extension reads Olmo Hybrid's public long-context mix, a different sample from the released runs' data, so it does not reproduce them exactly. See README.md.")
+DATA_NOTE = ("OmniZen long-context extension reads Olmo Hybrid's public long-context mix, a different sample from the released runs' data, so it does not reproduce them exactly. See README.md.")
 
 if __name__ == "__main__":
     if os.environ.get("RANK", "0") == "0":

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Generate text with an Olmicro model in Hugging Face transformers.
+"""Generate text with an OmniZen model in Hugging Face transformers.
 
     python scripts/inference/hf_generate.py allenai/olmicro-275m-base "The capital of France is"
     python scripts/inference/hf_generate.py allenai/olmicro-1.4b-base "def fib(n):" --revision stage1-step0100000

@@ -38,7 +38,7 @@ from olmo_core.exceptions import OLMoConfigurationError
 
 PUBLIC_DATA_ROOT = "https://olmo-data.org"
 DEFAULT_DATA_ROOT = PUBLIC_DATA_ROOT
-DATA_LISTS = files("olmicro") / "data_lists"
+DATA_LISTS = files("omnizen") / "data_lists"
 
 MIDTRAIN_TOKENS = 100_000_000_000  # the mixture's requested size
 MIDTRAIN_MIX_SEED = 1337  # the mixture's seed, as in the runs (it does not change which tokens are read)

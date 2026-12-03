@@ -11,8 +11,8 @@ supported-markers = [
 
 [manifest]
 members = [
-    "olmicro",
-    "olmicro-transformers-plugin",
+    "omnizen",
+    "omnizen-transformers-plugin",
 ]
 
 [[package]]
@@ -896,7 +896,7 @@ wheels = [
 ]
 
 [[package]]
-name = "olmicro"
+name = "omnizen"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
@@ -906,7 +906,7 @@ dependencies = [
     { name = "liger-kernel", marker = "sys_platform == 'linux'" },
     { name = "numpy", version = "2.3.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.13' and sys_platform == 'linux'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13' and sys_platform == 'linux'" },
-    { name = "olmicro-transformers-plugin", marker = "sys_platform == 'linux'" },
+    { name = "omnizen-transformers-plugin", marker = "sys_platform == 'linux'" },
     { name = "pyyaml", marker = "sys_platform == 'linux'" },
     { name = "safetensors", marker = "sys_platform == 'linux'" },
     { name = "torch", marker = "sys_platform == 'linux'" },
@@ -921,7 +921,7 @@ requires-dist = [
     { name = "huggingface-hub", specifier = ">=1.28" },
     { name = "liger-kernel", marker = "sys_platform == 'linux'", specifier = "==0.6.4" },
     { name = "numpy", specifier = ">=2.0" },
-    { name = "olmicro-transformers-plugin", editable = "plugins/transformers_plugin" },
+    { name = "omnizen-transformers-plugin", editable = "plugins/transformers_plugin" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "safetensors", specifier = ">=0.6" },
     { name = "torch", specifier = "==2.11.0" },
@@ -930,7 +930,7 @@ requires-dist = [
 ]
 
 [[package]]
-name = "olmicro-transformers-plugin"
+name = "omnizen-transformers-plugin"
 version = "0.0.0"
 source = { editable = "plugins/transformers_plugin" }
 dependencies = [

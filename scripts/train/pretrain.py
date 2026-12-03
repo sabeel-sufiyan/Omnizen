@@ -1,8 +1,8 @@
 """
-Stage 1 of Olmicro: pretraining from scratch on OLMo-mix-0925.
+Stage 1 of OmniZen: pretraining from scratch on OLMo-mix-0925.
 
 Same model, data, data order, seeds and hyperparameters as the released runs (see
-src/olmicro/recipes.py and docs/training.md). Run it with torchrun:
+src/omnizen/recipes.py and docs/training.md). Run it with torchrun:
 
     # print the full config (JSON) and exit; needs no GPU and no data access
     python scripts/train/pretrain.py --size 275m --save-folder runs/275m-pretrain --dry-run
@@ -19,7 +19,7 @@ can be overridden with a dotted flag, e.g. --trainer.max_duration.value=1000
 --trainer.max_duration.unit=steps or --train_module.rank_microbatch_size=8192.
 """
 
-from olmicro.recipes import Stage, main
+from omnizen.recipes import Stage, main
 
 if __name__ == "__main__":
     main(Stage.pretrain, __doc__)
