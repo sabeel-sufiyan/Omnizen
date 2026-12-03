@@ -1,0 +1,83 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v0.1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  gate:
+    name: Release gate
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Verify clean working tree
+        run: |
+          set -euo pipefail
+          DIRTY="$(git status --porcelain)"
+          if [ -n "${DIRTY}" ]; then
+            echo "::error::Working tree is not clean"
+            echo "${DIRTY}"
+            exit 1
+          fi
+
+      - name: Verify license and attribution files
+        run: |
+          set -euo pipefail
+          for f in LICENSE CITATION.cff AUTHORS.md CHANGELOG.md; do
+            if [ ! -f "${f}" ]; then
+              echo "::error::Missing required file: ${f}"
+              exit 1
+            fi
+          done
+
+      - name: Verify the verification workflow succeeded
+        run: |
+          set -euo pipefail
+          VERIFIED_SHA="$(gh api "repos/${REPO}/actions/workflows/verify.yml/runs?per_page=100" --jq '[.workflow_runs[] | select(.conclusion == "success")] | sort_by(.run_started_at) | last | .head_sha')"
+          if [ -z "${VERIFIED_SHA}" ] || [ "${VERIFIED_SHA}" = "null" ]; then
+            echo "::error::No successful verification run found"
+            exit 1
+          fi
+          echo "Verified commit: ${VERIFIED_SHA}"
+
+      - name: Verify release commit matches the verified commit
+        run: |
+          set -euo pipefail
+          VERIFIED_SHA="$(gh api "repos/${REPO}/actions/workflows/verify.yml/runs?per_page=100" --jq '[.workflow_runs[] | select(.conclusion == "success")] | sort_by(.run_started_at) | last | .head_sha')"
+          TAG_SHA="$(git rev-parse "v0.1.0^{}")"
+          echo "Tag commit: ${TAG_SHA}"
+          if [ "${TAG_SHA}" != "${VERIFIED_SHA}" ]; then
+            echo "::error::Release commit ${TAG_SHA} does not match verified commit ${VERIFIED_SHA}"
+            exit 1
+          fi
+
+  release:
+    name: Create v0.1.0 release
+    needs: gate
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Check out release commit
+        uses: actions/checkout@v7
+        with:
+          ref: v0.1.0
+          fetch-depth: 0
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.1.0 --target "$(git rev-parse 'v0.1.0^{}')" --title "OmniZen v0.1.0" --notes-file RELEASE_NOTES.md

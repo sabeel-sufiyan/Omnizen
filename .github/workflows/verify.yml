@@ -1,0 +1,48 @@
+name: Verify OmniZen
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Compatibility verification
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install uv (pinned)
+        uses: astral-sh/setup-uv@v10
+        with:
+          version: "0.13.12"
+          enable-cache: true
+
+      - name: Install dependencies from uv.lock
+        run: uv sync --locked
+
+      - name: Run compatibility check
+        run: |
+          set -o pipefail
+          uv run scripts/verify/check_omnizen_compatibility.py --repo allenai/olmicro-275m-base 2>&1 | tee verify-output.log
+
+      - name: Enforce expected result summary
+        run: grep -qx "8 passed, 0 failed, 1 skipped" verify-output.log
+
+      - name: Upload logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: verification-logs
+          path: verify-output.log
+          if-no-files-found: ignore
