@@ -14,6 +14,33 @@ tokenizer and modeling code), so the same code runs the final model (`main`) and
 Tested: transformers 5.12.1 and 5.15.1, vLLM 0.25.1 (this repo's environment plus the vLLM plugin, torch 2.11)
 and 0.19.1 (olmo-eval's environment), on A100 and B300 GPUs.
 
+## Two model identities
+
+Every checkpoint Ai2 published declares `model_type: "olmicro"`; checkpoints this project converts can declare
+`model_type: "omnizen"` (`--identity omnizen`). Both load, and both describe the same model:
+
+```python
+# original identity: its own auto_map supplies the code, no install needed
+from transformers import AutoModelForCausalLM
+model = AutoModelForCausalLM.from_pretrained("allenai/olmicro-1.4b-base", trust_remote_code=True)
+
+# OmniZen identity: the installed plugin supplies the code, no trust_remote_code needed
+from transformers_plugin import register, OmniZenForCausalLM
+register()
+model = OmniZenForCausalLM.from_pretrained("allenai/olmicro-1.4b-base")
+```
+
+To get the OmniZen classes from either kind of checkpoint in one call, use the compatibility layer:
+
+```python
+from transformers_plugin.compatibility import load_omnizen_model
+model, tokenizer = load_omnizen_model("allenai/olmicro-1.4b-base", dtype="bfloat16")
+```
+
+Weights are never converted or renamed; only `config.json`'s `model_type`, the `architectures` prefix and
+`auto_map` differ. `scripts/verify/check_omnizen_compatibility.py` proves the equivalence on real weights
+(logits are bit-identical to `OlmicroForCausalLM`).
+
 ## transformers
 
 ```python

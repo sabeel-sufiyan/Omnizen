@@ -25,10 +25,13 @@ the fix, and so this fork can merge it back.
 
 ## Ground rules
 
-- **Never change the model.** No edits to weights, tokenizer, `olmicro` model type, `Olmicro*` class names,
+- **Never change the model.** No edits to weights, tokenizer, the `olmicro` model type, `Olmicro*` class names,
   `configuration_olmicro.py` / `modeling_olmicro.py` / `modular_olmicro.py`, `auto_map` entries, or the
   Hugging Face model IDs. These are the compatibility contract with the published checkpoints. A pull request
   that renames them will be declined.
+- **OmniZen classes are additive.** `OmniZenConfig`, `OmniZenModel` and `OmniZenForCausalLM` must stay subclasses
+  that add no module and no parameter — that is what keeps `state_dict()` keys identical and the weights
+  portable. If you touch `modeling_omnizen.py`, run the compatibility test.
 - **Never fabricate results.** No invented benchmarks, timings or "tested on" claims. If you did not run it,
   say so.
 - **Do not remove license notices.** `LICENSE`, `THIRD_PARTY_NOTICES.md` and the copyright headers stay.
@@ -65,10 +68,14 @@ uv run scripts/train/long_context.py --size 275m --save-folder /tmp/dry --dry-ru
 uv run scripts/download_checkpoint.py --help
 uv run scripts/inference/hf_generate.py --help
 
-# 4. The transformers plugin still registers
-uv run python -c "import transformers_plugin; transformers_plugin.register_config()"
+# 4. The transformers plugin still registers both identities
+uv run python -c "import transformers_plugin; transformers_plugin.register()"
 
-# 5. No stale branding crept in (should print only genuine identifiers)
+# 5. Model-identity compatibility: original weights still load into the OmniZen classes with identical output
+#    (downloads a ~550 MB checkpoint; CPU is enough)
+uv run scripts/verify/check_omnizen_compatibility.py --repo allenai/olmicro-275m-base
+
+# 6. No stale branding crept in (should print only genuine identifiers)
 grep -rn --exclude-dir=.git -i olmicro . | grep -v 'allenai/olmicro'
 ```
 

@@ -1,8 +1,19 @@
 # omnizen-transformers-plugin
 
-Hugging Face `transformers` implementation of the Olmicro architecture (`olmicro`,
-**Olmicro** classes) that the OmniZen models use — config, modeling, and the Olmo-core → HF weight converter. Registers the
-architecture with the transformers `Auto*` classes, so no transformers fork is needed.
+Hugging Face `transformers` implementation of the OmniZen models — config, modeling, the Olmo-core → HF weight
+converter, and a compatibility layer between the two model identities. Registers the architecture with the
+transformers `Auto*` classes, so no transformers fork is needed.
+
+Two identities are registered, side by side, describing the same model:
+
+| | OmniZen (public) | Olmicro (original) |
+|---|---|---|
+| `model_type` | `"omnizen"` | `"olmicro"` |
+| Classes | `OmniZenConfig`, `OmniZenModel`, `OmniZenForCausalLM` | `OlmicroConfig`, `OlmicroModel`, `OlmicroForCausalLM` |
+| Used by | checkpoints this project writes | every checkpoint Ai2 published |
+
+The OmniZen classes are subclasses that add no module and no parameter, so `state_dict()` keys are identical and
+weights move between identities with no conversion.
 
 This is a bridge until the architecture is supported in transformers itself; the class names may change then.
 The released model repos also ship this code, so `trust_remote_code=True` works without installing the plugin.
@@ -21,18 +32,45 @@ For local work in this repo it's already wired as an editable workspace package
 ## Usage
 
 ```python
-from transformers_plugin import register, OlmicroConfig
+from transformers_plugin import register, OmniZenConfig, OmniZenForCausalLM
 
-register()  # config + AutoModel + AutoModelForCausalLM (idempotent)
+register()  # both identities: config + AutoModel + AutoModelForCausalLM (idempotent)
 
-from transformers import AutoModelForCausalLM, AutoTokenizer
-model = AutoModelForCausalLM.from_pretrained("<checkpoint>")
-tokenizer = AutoTokenizer.from_pretrained("<checkpoint>")
+from transformers import AutoTokenizer
+config = OmniZenConfig.from_pretrained("allenai/olmicro-1.4b-base")
+model = OmniZenForCausalLM.from_pretrained("allenai/olmicro-1.4b-base", config=config)
+tokenizer = AutoTokenizer.from_pretrained("allenai/olmicro-1.4b-base")
 ```
 
-- `register_config()` — registers only the HF *config* with `AutoConfig` (all the
+- `register_config()` — registers only the HF *configs* with `AutoConfig` (all the
   vLLM path needs; no torch modeling imported).
-- `register()` — full registration (config + `AutoModel` + `AutoModelForCausalLM`).
+- `register()` — full registration (configs + `AutoModel` + `AutoModelForCausalLM`).
+
+### Loading any checkpoint under the OmniZen classes
+
+`transformers_plugin.compatibility` is the compatibility layer. It reads a checkpoint — original or
+OmniZen-native — and hands back `OmniZenForCausalLM`, with the weights untouched:
+
+```python
+from transformers_plugin.compatibility import load_omnizen_model
+
+model, tokenizer = load_omnizen_model("allenai/olmicro-1.4b-base", dtype="bfloat16")
+print(model.__class__.__name__)   # OmniZenForCausalLM
+```
+
+| Function | Does |
+|---|---|
+| `load_omnizen_model(source, ...)` | `(model, tokenizer)`, weights read from `source` unchanged |
+| `load_omnizen_config(source, ...)` | the config as an `OmniZenConfig`, from either identity |
+| `as_omnizen_config(config)` / `as_original_config(config)` | convert between identities in memory |
+| `config_identity(x)` | `"olmicro"`, `"omnizen"` or `None`, from a config, dict, path or `config.json` |
+| `write_omnizen_config(dir)` | rewrite a local checkpoint's `config.json` to OmniZen (original kept as `.json.olmicro`) |
+
+Only `config.json` is rewritten: `model_type`, the `architectures` prefix and `auto_map`. Tensor names, shapes,
+dtypes, tokenizer files and the numerical path are never touched.
+
+Verified against real weights by `scripts/verify/check_omnizen_compatibility.py` at the repository root: 192
+tensors load with no missing or unexpected keys, and logits are bit-identical to `OlmicroForCausalLM`.
 
 ### Weight converter
 
@@ -42,6 +80,11 @@ To convert an Olmo-core checkpoint the way the release did (weights, the Olmo 3 
 ```bash
 uv run scripts/convert/convert_olmo_core_to_hf.py /path/to/olmo-core/checkpoint /path/to/out
 ```
+
+Pass `--identity omnizen` to write an OmniZen-native directory instead: `model_type "omnizen"`,
+`architectures ["OmniZenForCausalLM"]` and no embedded remote code, so loading it needs this plugin installed.
+The default, `--identity olmicro`, reproduces the published checkpoint format exactly. The weights are identical
+either way.
 
 It calls `transformers_plugin.convert_olmicro_weights_to_hf` for the weights. Run on its own, that module needs
 `TRUST_REMOTE_CODE=True` (it unpickles the checkpoint index; only convert checkpoints you trust) and by default saves

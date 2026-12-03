@@ -1,7 +1,7 @@
 # omnizen-vllm-plugin
 
 A [vLLM general plugin](https://docs.vllm.ai/en/latest/design/plugin_system.html)
-that registers the Olmicro architecture (`olmicro`, **Olmicro**) that the OmniZen models use, on top of
+that registers the OmniZen models' architecture on top of
 **stock vLLM**, until vLLM supports it natively. The Hugging Face config/modeling code lives in the separate
 [`omnizen-transformers-plugin`](../transformers_plugin) package; this plugin does not vendor it.
 
@@ -55,6 +55,11 @@ Nothing to call manually. vLLM discovers the plugin at engine startup via the
    `model_type="olmicro"`, and
 2. maps the `OlmicroForCausalLM` architecture to this package's vLLM model
    executor.
+
+Both architecture names are registered against the same vLLM model implementation, so vLLM accepts either an
+original Olmicro checkpoint (`architectures: ["OlmicroForCausalLM"]`, `model_type: "olmicro"`) or an
+OmniZen-native one (`architectures: ["OmniZenForCausalLM"]`, `model_type: "omnizen"`). The executor is the same
+code in both cases; nothing about the model changes.
 
 Just point vLLM at an OmniZen checkpoint and serve as usual:
 

@@ -21,6 +21,10 @@ configuration, same inference behaviour.
 >   [License and attribution](#16-license-and-attribution).
 > - **Hugging Face model IDs are unchanged.** Loading `allenai/olmicro-1.4b-base` is the same model as
 >   "OmniZen 1.4B". There is no `omnizen/*` weights repository, and this project does not create one.
+> - **Two model identities exist on disk, and both work.** Checkpoints Ai2 published carry
+>   `"model_type": "olmicro"`; checkpoints this project writes carry `"model_type": "omnizen"`. They are the same
+>   model, and either one loads into the OmniZen classes with no tensor conversion — verified bit-for-bit against
+>   real weights. See [Compatibility and verification](#18-compatibility-and-verification).
 
 ---
 
@@ -74,6 +78,41 @@ The models are registered in Hugging Face `transformers` under the model type **
 kept as-is**: they are the contract that makes `trust_remote_code=True` load the published checkpoints. They are
 not branding and must not be renamed.
 
+### The two identities
+
+OmniZen is the public model identity. Ai2's checkpoints keep theirs, because changing it would stop them from
+loading. Both are registered, side by side, and describe the same model:
+
+| | OmniZen (public) | Olmicro (original) |
+|---|---|---|
+| `model_type` | `"omnizen"` | `"olmicro"` |
+| `architectures` | `["OmniZenForCausalLM"]` | `["OlmicroForCausalLM"]` |
+| Config class | `OmniZenConfig` | `OlmicroConfig` |
+| Base model class | `OmniZenModel` | `OlmicroModel` |
+| Causal LM class | `OmniZenForCausalLM` | `OlmicroForCausalLM` |
+| `auto_map` | absent — resolved by the installed plugin | points at `configuration_olmicro` / `modeling_olmicro` |
+| Used by | checkpoints this project writes | every checkpoint Ai2 published |
+
+`OmniZenConfig` is a **subclass** of `OlmicroConfig` with a single change: `model_type`. Every field, default
+and validator is inherited. `OmniZenModel` and `OmniZenForCausalLM` are subclasses of the Olmicro classes that
+add **no module and no parameter**, so `state_dict()` keys are identical. That is what makes the weights portable
+between the two identities without conversion.
+
+```python
+from transformers_plugin import OmniZenConfig, OmniZenForCausalLM, register
+
+register()                                          # both identities, into the Auto* maps
+config = OmniZenConfig.from_pretrained("allenai/olmicro-1.4b-base")
+model = OmniZenForCausalLM.from_pretrained("allenai/olmicro-1.4b-base", config=config)
+print(model.config.model_type, model.__class__.__name__)   # omnizen OmniZenForCausalLM
+```
+
+An OmniZen-native checkpoint needs `omnizen-transformers-plugin` installed, because it carries no embedded code.
+An original Olmicro checkpoint needs nothing: its own `auto_map` still resolves, exactly as before.
+
+There is **no `OmniZenTokenizer`**. The tokenizer is a stock `TokenizersBackend` reading `tokenizer.json`; a
+wrapper would add a class without adding behaviour, so the project does not ship one.
+
 ## 4. The five model sizes
 
 | OmniZen name | Parameters (total / non-embedding) | Width `d_model` | Layers | Heads | Hugging Face weights | Olmo-core checkpoints (with optimizer state) |
@@ -85,7 +124,7 @@ not branding and must not be renamed.
 | OmniZen 2.7B | 2,688,613,632 / 2,534,472,960 | 1536 | 30 | 16 | [allenai/olmicro-2.7b-base](https://huggingface.co/allenai/olmicro-2.7b-base) | [bucket](https://huggingface.co/buckets/allenai/olmicro-2.7b-base) |
 
 The OmniZen name is a display name only. In every command, config and API call, use the Hugging Face identifier in
-the table.
+the table. Upload-ready model cards for all five sizes are in [`model_cards/`](model_cards/).
 
 Each model has three training stages — 1 pretraining, 2 midtraining, 3 long-context extension — and every
 checkpoint is released as a branch of the model repo named `stage<k>-step<7-digit step>`. `main` is the final
@@ -199,8 +238,32 @@ uv pip install "omnizen-transformers-plugin @ git+https://github.com/sabeel-sufi
 
 ```python
 import transformers_plugin
-transformers_plugin.register()   # config + AutoModel + AutoModelForCausalLM
+transformers_plugin.register()   # both identities: config + AutoModel + AutoModelForCausalLM
 ```
+
+### Loading under the OmniZen classes
+
+`transformers_plugin.compatibility` loads any checkpoint — original or OmniZen-native — into
+`OmniZenForCausalLM`, without touching the weights:
+
+```python
+from transformers_plugin.compatibility import load_omnizen_model
+
+model, tokenizer = load_omnizen_model("allenai/olmicro-1.4b-base", dtype="bfloat16", device_map="cuda")
+print(model.__class__.__name__)   # OmniZenForCausalLM
+```
+
+The rest of that module:
+
+| Function | Does |
+|---|---|
+| `load_omnizen_model(source)` | `(model, tokenizer)` with the OmniZen classes, weights read from `source` unchanged |
+| `load_omnizen_config(source)` | the checkpoint's config as an `OmniZenConfig`, from either identity |
+| `as_omnizen_config(config)` / `as_original_config(config)` | convert between identities in memory |
+| `config_identity(x)` | `"olmicro"`, `"omnizen"`, or `None` |
+| `write_omnizen_config(dir)` | rewrite a local checkpoint's `config.json` to OmniZen; backs the original up as `config.json.olmicro` |
+
+`write_omnizen_config` touches `config.json` only. Weights, tokenizer files and every other file are left alone.
 
 Full details: [`docs/inference.md`](docs/inference.md).
 
@@ -348,10 +411,13 @@ src/omnizen/        training recipes (per size × stage), model and data configs
 scripts/train/      pretrain.py, midtrain.py, long_context.py (torchrun; --dry-run prints the config)
 scripts/eval/       the olmo-eval template the released evaluations used
 scripts/inference/  transformers and vLLM generation
-scripts/convert/    Olmo-core -> transformers checkpoint conversion
+scripts/convert/    Olmo-core -> transformers checkpoint conversion (--identity olmicro|omnizen)
+scripts/verify/     compatibility test: original checkpoint -> OmniZen classes, with output parity
 plugins/
-  transformers_plugin/   HF config + modeling + weight converter, and the Auto* registration
-  vllm_plugin/           vLLM general plugin that registers the architecture
+  transformers_plugin/   HF config + modeling + weight converter, both model identities, and the
+                         compatibility layer (configuration_omnizen.py, modeling_omnizen.py, compatibility.py)
+  vllm_plugin/           vLLM general plugin that registers both architecture names
+model_cards/        upload-ready model cards, one per size, plus an index
 docs/               checkpoints, training, evaluation, inference
 ```
 
@@ -446,6 +512,45 @@ If you use these models or this code in research, **please cite the original Olm
   url         = {https://allenai.org/papers/olmicro}
 }
 ```
+
+## 18. Compatibility and verification
+
+The compatibility claim is measured, not asserted. `scripts/verify/check_omnizen_compatibility.py` loads a real
+published checkpoint into the OmniZen classes and compares the output against the original implementation:
+
+```bash
+uv run scripts/verify/check_omnizen_compatibility.py --repo allenai/olmicro-275m-base
+```
+
+It runs eight checks and prints PASS, FAIL or SKIP for each, exiting non-zero if anything fails:
+
+1. load the original Olmicro configuration
+2. instantiate the OmniZen public model class, and assert every config field except the identity is identical
+3. read the checkpoint's tensor layout
+4. verify every expected parameter is present and load it — no missing keys, no unexpected keys, no shape mismatch
+5. run a forward pass and a greedy generation
+6. compare against `OlmicroForCausalLM` with the same weights, inputs and settings
+7. verify the tokenizer (vocabulary fits the embedding table, encode/decode round-trips exactly)
+8. verify the `transformers` integration, and vLLM where it is installed
+
+Result against `allenai/olmicro-275m-base` (`transformers` 5.15.1, `torch` 2.11.0+cpu):
+
+| Check | Result |
+|---|---|
+| 192 expected tensors | all 192 copied in, no missing, no unexpected, no shape mismatch; 1 tied key satisfied by the embedding |
+| Logits vs `OlmicroForCausalLM` | **bit-identical**, `max|diff| = 0` |
+| Greedy generation vs `OlmicroForCausalLM` | **identical token ids** |
+| Tokenizer | 100,278 tokens, within `vocab_size` 100,352 (74 padded rows); round-trip exact |
+| vLLM | SKIP — needs a CUDA vLLM build; the plugin registers both architecture names for it |
+
+The 74-token gap is upstream's design: `vocab_size` is rounded up to a multiple of 128 for the embedding
+matrix, so the tokenizer is *smaller* than the embedding table. Any check should test "fits inside", not
+"equals".
+
+**What this does and does not prove.** It proves that original weights load into the OmniZen classes unchanged
+and produce identical output, on CPU, for one size. It does not prove GPU numerics or vLLM serving; those need
+the CUDA kernels and are marked NOT TESTED above. It also does not test the 450M–2.7B sizes: they use the same
+code path and the same config fields, but only 275M was executed.
 
 ---
 

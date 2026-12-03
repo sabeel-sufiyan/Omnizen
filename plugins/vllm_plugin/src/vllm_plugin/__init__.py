@@ -4,7 +4,7 @@ logger = logging.getLogger(__name__)
 
 
 def register():
-    """vLLM general plugin hook: register the Olmicro architecture.
+    """vLLM general plugin hook: register the OmniZen models (both model identities).
 
     Invoked by vLLM at engine startup in every (driver and worker) process via the
     ``vllm.general_plugins`` entry point. It does two things:
@@ -30,33 +30,37 @@ def register():
     in a serving environment. Install it alongside this plugin at the same ref (see
     README); a missing install surfaces here as an ImportError.
     """
-    # 1. HF config, so vLLM's AutoConfig.from_pretrained recognizes the model_type.
+    # 1. HF configs, so vLLM's AutoConfig.from_pretrained recognizes the model_type.
+    #    Both identities are registered: "olmicro" (every checkpoint Ai2 published) and
+    #    "omnizen" (OmniZen-native checkpoints).
     from transformers_plugin import register_config
 
     register_config()
     logger.warning(
-        "PLUGIN-MARKER registered HF config for model_type='olmicro'"
+        "PLUGIN-MARKER registered HF configs for model_type in ('olmicro', 'omnizen')"
     )
 
     # 2. vLLM architecture -> this package's executor (lazy module:ClassName string).
+    #    Both architecture names resolve to the same vLLM model implementation, which is
+    #    the Olmicro model under the OmniZen name; nothing about the executor changes.
     from vllm import ModelRegistry
 
-    arch = "OlmicroForCausalLM"
-    # Diagnostic: was the arch already in the registry before us? If True, the
-    # running vLLM (e.g. a fork baked into the image) already provides it, so a
-    # successful eval would NOT prove this plugin did anything. Logged at WARNING
-    # so it is easy to grep in job logs.
-    already = arch in set(ModelRegistry.get_supported_archs())
-    logger.warning(
-        "PLUGIN-MARKER vllm_plugin.register() called; "
-        "%s already registered before plugin = %s",
-        arch,
-        already,
-    )
-    ModelRegistry.register_model(
-        arch,
-        "vllm_plugin.olmicro:OlmicroForCausalLM",
-    )
-    logger.warning(
-        "PLUGIN-MARKER registered %s -> vllm_plugin.olmicro", arch
-    )
+    supported = set(ModelRegistry.get_supported_archs())
+    for arch in ("OlmicroForCausalLM", "OmniZenForCausalLM"):
+        # Diagnostic: was the arch already in the registry before us? If True, the
+        # running vLLM (e.g. a fork baked into the image) already provides it, so a
+        # successful eval would NOT prove this plugin did anything. Logged at WARNING
+        # so it is easy to grep in job logs.
+        logger.warning(
+            "PLUGIN-MARKER vllm_plugin.register() called; "
+            "%s already registered before plugin = %s",
+            arch,
+            arch in supported,
+        )
+        ModelRegistry.register_model(
+            arch,
+            "vllm_plugin.olmicro:OlmicroForCausalLM",
+        )
+        logger.warning(
+            "PLUGIN-MARKER registered %s -> vllm_plugin.olmicro", arch
+        )

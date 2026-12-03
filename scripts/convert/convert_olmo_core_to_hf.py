@@ -41,6 +41,11 @@ AUTO_MAP = {
     "AutoModel": "modeling_olmicro.OlmicroModel",
     "AutoModelForCausalLM": "modeling_olmicro.OlmicroForCausalLM",
 }
+# The OmniZen identity is served by the locally installed plugin instead of embedded remote code:
+# the checkpoint declares model_type "omnizen" and carries no auto_map, so transformers resolves
+# OmniZenConfig / OmniZenForCausalLM from the ``omnizen-transformers-plugin`` package. The original
+# identity keeps its embedded remote code, so original-style checkpoints load with no plugin at all.
+OMNIZEN_ARCHITECTURES = ["OmniZenForCausalLM"]
 
 
 def write_tokenizer(output_dir: Path, config: dict) -> None:
@@ -60,7 +65,8 @@ def write_tokenizer(output_dir: Path, config: dict) -> None:
     tokenizer.save_pretrained(output_dir)
 
 
-def convert(input_dir: Path, output_dir: Path, dtype: torch.dtype = torch.bfloat16) -> None:
+def convert(input_dir: Path, output_dir: Path, dtype: torch.dtype = torch.bfloat16,
+            identity: str = "olmicro") -> None:
     import transformers_plugin
     from transformers_plugin.convert_olmicro_weights_to_hf import write_model
 
@@ -70,10 +76,15 @@ def convert(input_dir: Path, output_dir: Path, dtype: torch.dtype = torch.bfloat
     config_path = output_dir / "config.json"
     config = json.loads(config_path.read_text())
     write_tokenizer(output_dir, config)
-    plugin_dir = Path(transformers_plugin.__file__).parent
-    for name in REMOTE_CODE:
-        shutil.copyfile(plugin_dir / name, output_dir / name)
-    config["auto_map"] = AUTO_MAP
+    if identity == "omnizen":
+        config["model_type"] = "omnizen"
+        config["architectures"] = OMNIZEN_ARCHITECTURES
+        config.pop("auto_map", None)
+    else:
+        plugin_dir = Path(transformers_plugin.__file__).parent
+        for name in REMOTE_CODE:
+            shutil.copyfile(plugin_dir / name, output_dir / name)
+        config["auto_map"] = AUTO_MAP
     config_path.write_text(json.dumps(config, indent=2) + "\n")
 
 
@@ -83,11 +94,20 @@ def main() -> None:
     ap.add_argument("output_dir", type=Path, help="new HF model directory")
     ap.add_argument("--dtype", choices=["bfloat16", "float32"], default="bfloat16",
                     help="weight dtype (the release is bfloat16; the olmo-core weights are float32)")
+    ap.add_argument("--identity", choices=["olmicro", "omnizen"], default="olmicro",
+                    help="checkpoint identity: 'olmicro' (default) writes model_type 'olmicro' with embedded "
+                         "remote code, so the directory loads with no plugin installed and matches the published "
+                         "checkpoints exactly; 'omnizen' writes model_type 'omnizen' with architectures "
+                         "['OmniZenForCausalLM'] and no auto_map, so loading it requires the "
+                         "omnizen-transformers-plugin. The weights are identical either way.")
     args = ap.parse_args()
     if args.output_dir.exists() and any(args.output_dir.iterdir()):
         ap.error(f"{args.output_dir} is not empty")
-    convert(args.input_dir, args.output_dir, getattr(torch, args.dtype))
-    print(f"wrote {args.output_dir}")
+    convert(args.input_dir, args.output_dir, getattr(torch, args.dtype), args.identity)
+    print(f"wrote {args.output_dir} (identity: {args.identity})")
+    if args.identity == "omnizen":
+        print("note: this directory has model_type 'omnizen' and no embedded remote code; "
+              "install omnizen-transformers-plugin to load it.")
 
 
 if __name__ == "__main__":

@@ -11,6 +11,21 @@ no weights, tokenizer, configuration or training recipe were changed.
 
 ### Added
 
+- **OmniZen model identity.** `OmniZenConfig` (`model_type = "omnizen"`), `OmniZenModel` and
+  `OmniZenForCausalLM` are now public classes, registered alongside the original `Olmicro*` classes in the
+  `transformers` `Auto*` maps. They are subclasses that add no module and no parameter, so `state_dict()` keys
+  are identical to the Olmicro classes'.
+- **Compatibility layer** (`transformers_plugin.compatibility`): `load_omnizen_model`, `load_omnizen_config`,
+  `as_omnizen_config`, `as_original_config`, `config_identity`, `write_omnizen_config`. Original Olmicro
+  checkpoints load into the OmniZen classes with no tensor conversion.
+- **Automated compatibility test** (`scripts/verify/check_omnizen_compatibility.py`): loads a real published
+  checkpoint, verifies parameter coverage, and compares logits and generation against `OlmicroForCausalLM`.
+- **`model_cards/`** — five upload-ready model cards, one per size, plus an index.
+- `scripts/convert/convert_olmo_core_to_hf.py --identity {olmicro,omnizen}`: `olmicro` (default) reproduces the
+  published checkpoint format exactly; `omnizen` writes `model_type "omnizen"` with no `auto_map`, which needs
+  the plugin to load.
+- The vLLM plugin now registers both architecture names, `OlmicroForCausalLM` and `OmniZenForCausalLM`, against
+  the same vLLM model class.
 - `README.md` restructured into a full project document: overview, architecture, model table, features,
   installation, quickstart, `transformers` and vLLM inference, training, checkpoints, evaluation, structure,
   hardware, limitations, license and credits.
@@ -35,7 +50,8 @@ no weights, tokenizer, configuration or training recipe were changed.
 
 ### Unchanged (deliberately)
 
-- Model weights, tokenizer, vocabulary, model configuration and generation behaviour.
+- Model weights, tokenizer, vocabulary, model configuration fields and generation behaviour. The identity
+  classes are subclasses; nothing in the numerical path is redefined.
 - The `olmicro` Hugging Face model type, and the classes `OlmicroConfig`, `OlmicroModel`,
   `OlmicroForCausalLM` and the rest of the `Olmicro*` family.
 - The module file names `configuration_olmicro.py`, `modeling_olmicro.py`, `modular_olmicro.py` and
@@ -47,5 +63,11 @@ no weights, tokenizer, configuration or training recipe were changed.
 
 ### Verification
 
-See the project rebrand report for the exact checks run against this release and the items that could not be
-executed in the build environment (training on GPU, real-weight inference, vLLM serving).
+Against `allenai/olmicro-275m-base` on CPU (`transformers` 5.15.1, `torch` 2.11.0+cpu),
+`scripts/verify/check_omnizen_compatibility.py` reports 8 passed, 0 failed, 1 skipped: all 192 checkpoint
+tensors load into `OmniZenForCausalLM`, logits are **bit-identical** to `OlmicroForCausalLM`
+(`max|diff| = 0`), and greedy generation produces the same token ids. vLLM is skipped (no CUDA vLLM build), as
+are GPU training and FlashAttention.
+
+See the project rebrand report for the full list of checks and the items that could not be executed in the build
+environment.
